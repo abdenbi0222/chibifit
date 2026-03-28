@@ -28,7 +28,14 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-8345838164321650~8714160855",
+          "iosAppId": "ca-app-pub-8345838164321650~8714160855"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

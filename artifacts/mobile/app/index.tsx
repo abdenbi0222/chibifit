@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
 import { useFocusEffect, useRouter } from "expo-router";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -16,7 +16,10 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { setBaseUrl, analyzeOutfit, AnalyzeOutfitRequestMimeType } from "@workspace/api-client-react";
 
+import { AdPromptModal } from "@/components/AdPromptModal";
 import Colors from "@/constants/colors";
+import { useDailyLimit } from "@/hooks/useDailyLimit";
+import { useRewardedAd } from "@/hooks/useRewardedAd";
 
 const rawDomain = process.env.EXPO_PUBLIC_DOMAIN;
 const domain = rawDomain?.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -26,6 +29,7 @@ if (!domain) {
 setBaseUrl(domain ? `https://${domain}` : "");
 
 type AppState = "home" | "preview" | "analyzing";
+type PendingAction = "camera" | "gallery" | null;
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -34,6 +38,12 @@ export default function HomeScreen() {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
   const [imageMimeType, setImageMimeType] = useState<AnalyzeOutfitRequestMimeType>(AnalyzeOutfitRequestMimeType["image/jpeg"]);
+  const [adModalVisible, setAdModalVisible] = useState(false);
+
+  const pendingActionRef = useRef<PendingAction>(null);
+
+  const { hasUsedFree, recordUsage, isLoaded: limitLoaded } = useDailyLimit();
+  const { isReady: adIsReady, isUnsupported: adUnsupported, showAd } = useRewardedAd();
 
   useFocusEffect(
     useCallback(() => {
@@ -44,8 +54,9 @@ export default function HomeScreen() {
     }, [])
   );
 
-  const pickFromGallery = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  // ── Core image-picker actions ─────────────────────────────────────────────
+
+  const doPickFromGallery = useCallback(async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
       Alert.alert(
@@ -78,11 +89,9 @@ export default function HomeScreen() {
       );
       setState("preview");
     }
-  };
+  }, []);
 
-  const takePhoto = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-
+  const doTakePhoto = useCallback(async () => {
     if (Platform.OS === "web") {
       Alert.alert("Camera unavailable", "Please use the gallery option on web.");
       return;
@@ -116,7 +125,75 @@ export default function HomeScreen() {
       );
       setState("preview");
     }
-  };
+  }, []);
+
+  // ── Gate: check daily limit before opening camera/gallery ────────────────
+
+  const runGatedAction = useCallback(async (action: PendingAction) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+    if (!limitLoaded) return;
+
+    if (!hasUsedFree) {
+      // First free use of the day — record and proceed
+      await recordUsage();
+      if (action === "camera") await doTakePhoto();
+      else await doPickFromGallery();
+      return;
+    }
+
+    // Free use already consumed — show ad gate
+    pendingActionRef.current = action;
+    setAdModalVisible(true);
+  }, [limitLoaded, hasUsedFree, recordUsage, doTakePhoto, doPickFromGallery]);
+
+  // ── Ad modal handlers ─────────────────────────────────────────────────────
+
+  const handleWatchAd = useCallback(async () => {
+    setAdModalVisible(false);
+
+    if (adUnsupported) {
+      Alert.alert(
+        "Ads Unavailable",
+        "Ads are not available on this platform. Try again on your mobile device.",
+      );
+      return;
+    }
+
+    if (!adIsReady) {
+      Alert.alert(
+        "Ad Not Ready",
+        "The ad is still loading. Please wait a moment and try again.",
+      );
+      return;
+    }
+
+    const earned = await showAd();
+
+    if (earned) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      await recordUsage();
+      const action = pendingActionRef.current;
+      pendingActionRef.current = null;
+      if (action === "camera") await doTakePhoto();
+      else if (action === "gallery") await doPickFromGallery();
+    } else {
+      Alert.alert(
+        "Ad Not Completed",
+        "You need to watch the full ad to unlock another analysis.",
+      );
+    }
+  }, [adUnsupported, adIsReady, showAd, recordUsage, doTakePhoto, doPickFromGallery]);
+
+  const handleDeclineAd = useCallback(() => {
+    pendingActionRef.current = null;
+    setAdModalVisible(false);
+  }, []);
+
+  // ── Public button handlers ────────────────────────────────────────────────
+
+  const pickFromGallery = () => runGatedAction("gallery");
+  const takePhoto = () => runGatedAction("camera");
 
   const analyzeImage = async () => {
     if (!imageBase64) {
@@ -166,6 +243,8 @@ export default function HomeScreen() {
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
+  // ── Error screen ──────────────────────────────────────────────────────────
+
   if (!domain) {
     return (
       <View style={[styles.container, { alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }]}>
@@ -178,6 +257,8 @@ export default function HomeScreen() {
     );
   }
 
+  // ── Home screen ───────────────────────────────────────────────────────────
+
   if (state === "home") {
     return (
       <View
@@ -186,6 +267,12 @@ export default function HomeScreen() {
           { paddingTop: topPad + 20, paddingBottom: bottomPad + 20 },
         ]}
       >
+        <AdPromptModal
+          visible={adModalVisible}
+          onWatchAd={handleWatchAd}
+          onDecline={handleDeclineAd}
+        />
+
         <View style={styles.header}>
           <Text style={styles.wordmark}>ChibiFit</Text>
           <View style={styles.taglineRow}>
@@ -193,6 +280,11 @@ export default function HomeScreen() {
             <Text style={styles.tagline}>your AI style advisor</Text>
             <Text style={styles.taglineEmoji}>🌸</Text>
           </View>
+          {limitLoaded && hasUsedFree && (
+            <View style={styles.usedBadge}>
+              <Text style={styles.usedBadgeText}>1 free use today ✓</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.iconContainer}>
@@ -207,7 +299,9 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.actionsContainer}>
-          <Text style={styles.promptText}>snap or upload your fit! 🎀</Text>
+          <Text style={styles.promptText}>
+            {hasUsedFree ? "watch an ad to analyze again 🎬" : "snap or upload your fit! 🎀"}
+          </Text>
 
           <Pressable
             testID="camera-button"
@@ -236,6 +330,8 @@ export default function HomeScreen() {
       </View>
     );
   }
+
+  // ── Preview screen ────────────────────────────────────────────────────────
 
   if (state === "preview") {
     return (
@@ -291,6 +387,8 @@ export default function HomeScreen() {
     );
   }
 
+  // ── Analyzing screen ──────────────────────────────────────────────────────
+
   return (
     <View style={[styles.container, styles.centerContent]}>
       <View style={styles.analyzingContainer}>
@@ -318,6 +416,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: "center",
     marginBottom: 40,
+    gap: 0,
   },
   wordmark: {
     fontSize: 22,
@@ -342,6 +441,20 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     color: Colors.textSecondary,
     letterSpacing: 0.3,
+  },
+  usedBadge: {
+    marginTop: 10,
+    backgroundColor: Colors.surface,
+    borderWidth: 2,
+    borderColor: Colors.border,
+    borderRadius: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
+  usedBadgeText: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
+    color: Colors.textMuted,
   },
   iconContainer: {
     alignItems: "center",

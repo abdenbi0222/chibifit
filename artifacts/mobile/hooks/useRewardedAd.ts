@@ -18,6 +18,7 @@ function getAdUnitId(): string {
 // Load native AdMob module at startup. Returns null in Expo Go and other
 // environments where the native binary was not compiled with this module.
 type AdMobModule = typeof import("react-native-google-mobile-ads");
+type RewardedAdInstance = ReturnType<AdMobModule["RewardedAd"]["createForAdRequest"]>;
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const adMob: AdMobModule | null = (() => { try { return require("react-native-google-mobile-ads"); } catch { return null; } })();
 
@@ -29,8 +30,7 @@ export interface UseRewardedAdResult {
 
 export function useRewardedAd(): UseRewardedAdResult {
   const [isReady, setIsReady] = useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const adRef = useRef<any>(null);
+  const adRef = useRef<RewardedAdInstance | null>(null);
 
   useEffect(() => {
     if (!adMob) return;

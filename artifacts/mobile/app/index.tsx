@@ -18,7 +18,11 @@ import { setBaseUrl, analyzeOutfit } from "@workspace/api-client-react";
 
 import Colors from "@/constants/colors";
 
-setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
+const domain = process.env.EXPO_PUBLIC_DOMAIN;
+if (!domain) {
+  console.error("EXPO_PUBLIC_DOMAIN is not set — API calls will fail");
+}
+setBaseUrl(domain ? `https://${domain}` : "");
 
 type AppState = "home" | "preview" | "analyzing";
 

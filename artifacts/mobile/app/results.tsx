@@ -49,7 +49,13 @@ export default function ResultsScreen() {
   const score = parseFloat(params.score ?? "0");
   const label = params.label ?? "";
   const summary = params.summary ?? "";
-  const tips: string[] = params.tips ? JSON.parse(params.tips) : [];
+  let tips: string[] = [];
+  try {
+    tips = params.tips ? JSON.parse(params.tips) : [];
+    if (!Array.isArray(tips)) tips = [];
+  } catch {
+    tips = [];
+  }
   const imageUri = params.imageUri ?? "";
 
   useEffect(() => {

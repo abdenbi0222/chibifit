@@ -16,8 +16,9 @@ router.post("/analyze-outfit", async (req, res) => {
 
   const { imageBase64, mimeType = "image/jpeg" } = parseResult.data;
 
-  const MAX_BASE64_LENGTH = 15 * 1024 * 1024;
-  if (imageBase64.length > MAX_BASE64_LENGTH) {
+  const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+  const approxDecodedBytes = Math.ceil((imageBase64.length * 3) / 4);
+  if (approxDecodedBytes > MAX_IMAGE_BYTES) {
     res.status(400).json({ error: "Image too large. Maximum size is 15MB." });
     return;
   }

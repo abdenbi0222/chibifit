@@ -18,7 +18,8 @@ import { setBaseUrl, analyzeOutfit, AnalyzeOutfitRequestMimeType } from "@worksp
 
 import Colors from "@/constants/colors";
 
-const domain = process.env.EXPO_PUBLIC_DOMAIN;
+const rawDomain = process.env.EXPO_PUBLIC_DOMAIN;
+const domain = rawDomain?.replace(/^https?:\/\//, "").replace(/\/$/, "");
 if (!domain) {
   console.error("EXPO_PUBLIC_DOMAIN is not set — API calls will fail");
 }

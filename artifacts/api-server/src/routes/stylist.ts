@@ -20,6 +20,7 @@ router.post("/analyze-outfit", async (req, res) => {
     const response = await openai.chat.completions.create({
       model: "gpt-5.2",
       max_completion_tokens: 1024,
+      response_format: { type: "json_object" },
       messages: [
         {
           role: "system",

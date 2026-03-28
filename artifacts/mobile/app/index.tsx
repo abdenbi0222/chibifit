@@ -14,7 +14,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { setBaseUrl, analyzeOutfit } from "@workspace/api-client-react";
+import { setBaseUrl, analyzeOutfit, AnalyzeOutfitRequestMimeType } from "@workspace/api-client-react";
 
 import Colors from "@/constants/colors";
 
@@ -32,7 +32,7 @@ export default function HomeScreen() {
   const [state, setState] = useState<AppState>("home");
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
-  const [imageMimeType, setImageMimeType] = useState<string>("image/jpeg");
+  const [imageMimeType, setImageMimeType] = useState<AnalyzeOutfitRequestMimeType>(AnalyzeOutfitRequestMimeType["image/jpeg"]);
 
   const pickFromGallery = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -57,7 +57,7 @@ export default function HomeScreen() {
       setImageUri(asset.uri);
       setImageBase64(asset.base64 ?? null);
       const ext = asset.uri.split(".").pop()?.toLowerCase();
-      setImageMimeType(ext === "png" ? "image/png" : "image/jpeg");
+      setImageMimeType(ext === "png" ? AnalyzeOutfitRequestMimeType["image/png"] : AnalyzeOutfitRequestMimeType["image/jpeg"]);
       setState("preview");
     }
   };
@@ -89,7 +89,7 @@ export default function HomeScreen() {
       const asset = result.assets[0];
       setImageUri(asset.uri);
       setImageBase64(asset.base64 ?? null);
-      setImageMimeType("image/jpeg");
+      setImageMimeType(AnalyzeOutfitRequestMimeType["image/jpeg"]);
       setState("preview");
     }
   };
@@ -134,6 +134,18 @@ export default function HomeScreen() {
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
+
+  if (!domain) {
+    return (
+      <View style={[styles.container, { alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }]}>
+        <Ionicons name="warning-outline" size={48} color={Colors.accent} />
+        <Text style={[styles.promptText, { textAlign: "center", marginTop: 16 }]}>Configuration Error</Text>
+        <Text style={[styles.tagline, { textAlign: "center", marginTop: 8 }]}>
+          The API domain is not configured. Please check your environment setup.
+        </Text>
+      </View>
+    );
+  }
 
   if (state === "home") {
     return (

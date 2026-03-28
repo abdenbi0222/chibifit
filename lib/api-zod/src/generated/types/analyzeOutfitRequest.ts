@@ -5,10 +5,11 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { AnalyzeOutfitRequestMimeType } from "./analyzeOutfitRequestMimeType";
 
 export interface AnalyzeOutfitRequest {
   /** Base64-encoded image data (without data URI prefix) */
   imageBase64: string;
-  /** MIME type of the image (e.g., image/jpeg, image/png) */
-  mimeType?: string;
+  /** MIME type of the image */
+  mimeType?: AnalyzeOutfitRequestMimeType;
 }

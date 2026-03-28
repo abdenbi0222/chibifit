@@ -7,6 +7,7 @@
  */
 
 export * from "./analyzeOutfitRequest";
+export * from "./analyzeOutfitRequestMimeType";
 export * from "./errorResponse";
 export * from "./healthStatus";
 export * from "./outfitAnalysis";

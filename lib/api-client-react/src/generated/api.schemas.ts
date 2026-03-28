@@ -9,11 +9,25 @@ export interface HealthStatus {
   status: string;
 }
 
+/**
+ * MIME type of the image
+ */
+export type AnalyzeOutfitRequestMimeType =
+  (typeof AnalyzeOutfitRequestMimeType)[keyof typeof AnalyzeOutfitRequestMimeType];
+
+export const AnalyzeOutfitRequestMimeType = {
+  "image/jpeg": "image/jpeg",
+  "image/png": "image/png",
+  "image/webp": "image/webp",
+  "image/heic": "image/heic",
+  "image/heif": "image/heif",
+} as const;
+
 export interface AnalyzeOutfitRequest {
   /** Base64-encoded image data (without data URI prefix) */
   imageBase64: string;
-  /** MIME type of the image (e.g., image/jpeg, image/png) */
-  mimeType?: string;
+  /** MIME type of the image */
+  mimeType?: AnalyzeOutfitRequestMimeType;
 }
 
 export interface OutfitAnalysis {

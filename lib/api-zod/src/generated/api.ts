@@ -26,9 +26,9 @@ export const AnalyzeOutfitBody = zod.object({
     .string()
     .describe("Base64-encoded image data (without data URI prefix)"),
   mimeType: zod
-    .string()
+    .enum(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"])
     .default(analyzeOutfitBodyMimeTypeDefault)
-    .describe("MIME type of the image (e.g., image\/jpeg, image\/png)"),
+    .describe("MIME type of the image"),
 });
 
 export const analyzeOutfitResponseScoreMax = 10;

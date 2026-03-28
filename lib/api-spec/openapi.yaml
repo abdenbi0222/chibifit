@@ -74,7 +74,8 @@ components:
           description: Base64-encoded image data (without data URI prefix)
         mimeType:
           type: string
-          description: MIME type of the image (e.g., image/jpeg, image/png)
+          description: MIME type of the image
+          enum: [image/jpeg, image/png, image/webp, image/heic, image/heif]
           default: image/jpeg
       required:
         - imageBase64

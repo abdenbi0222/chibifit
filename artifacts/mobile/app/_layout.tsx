@@ -3,8 +3,12 @@ import {
   Inter_500Medium,
   Inter_600SemiBold,
   Inter_700Bold,
-  useFonts,
+  useFonts as useInterFonts,
 } from "@expo-google-fonts/inter";
+import {
+  PressStart2P_400Regular,
+  useFonts as usePixelFonts,
+} from "@expo-google-fonts/press-start-2p";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -36,12 +40,19 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
+  const [interLoaded, interError] = useInterFonts({
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
   });
+
+  const [pixelLoaded, pixelError] = usePixelFonts({
+    PressStart2P_400Regular,
+  });
+
+  const fontsLoaded = interLoaded && pixelLoaded;
+  const fontError = interError || pixelError;
 
   useEffect(() => {
     if (fontsLoaded || fontError) {

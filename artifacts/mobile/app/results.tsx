@@ -23,11 +23,21 @@ function getScoreColor(score: number): string {
   return Colors.scoreColors.poor;
 }
 
+function getScoreEmoji(score: number): string {
+  if (score >= 9) return "💖";
+  if (score >= 7) return "💕";
+  if (score >= 5) return "🌸";
+  if (score >= 3) return "💫";
+  return "🎀";
+}
+
 function ScoreRing({ score }: { score: number }) {
   const color = getScoreColor(score);
+  const emoji = getScoreEmoji(score);
   return (
-    <View style={[vStyles.scoreRingOuter, { borderColor: color }]}>
+    <View style={[vStyles.scoreRingOuter, { borderColor: color, shadowColor: color }]}>
       <View style={vStyles.scoreRingInner}>
+        <Text style={vStyles.scoreEmoji}>{emoji}</Text>
         <Text style={[tStyles.scoreNumber, { color }]}>{score.toFixed(1)}</Text>
         <Text style={tStyles.scoreOutOf}>/ 10</Text>
       </View>
@@ -83,7 +93,7 @@ export default function ResultsScreen() {
         >
           <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
         </Pressable>
-        <Text style={tStyles.headerTitle}>Your Analysis</Text>
+        <Text style={tStyles.headerTitle}>fit check ✨</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -110,8 +120,9 @@ export default function ResultsScreen() {
 
         <View style={vStyles.tipsSection}>
           <View style={vStyles.tipsSectionHeader}>
-            <Ionicons name="sparkles" size={16} color={Colors.accent} />
+            <Text style={vStyles.tipsHeaderEmoji}>🌸</Text>
             <Text style={tStyles.tipsSectionTitle}>Style Tips</Text>
+            <Text style={vStyles.tipsHeaderEmoji}>🌸</Text>
           </View>
 
           {tips.length === 0 ? (
@@ -138,8 +149,8 @@ export default function ResultsScreen() {
           ]}
           onPress={handleTryAnother}
         >
-          <Ionicons name="camera-outline" size={20} color={Colors.dark} />
-          <Text style={tStyles.tryAnotherText}>Try Another Outfit</Text>
+          <Ionicons name="camera-outline" size={20} color="#fff" />
+          <Text style={tStyles.tryAnotherText}>Try Another Outfit 🎀</Text>
         </Pressable>
       </View>
     </View>
@@ -175,22 +186,43 @@ const vStyles = StyleSheet.create({
   outfitThumbnail: {
     width: "100%",
     height: 220,
-    borderRadius: 16,
+    borderRadius: 8,
     backgroundColor: Colors.surface,
+    borderWidth: 3,
+    borderColor: Colors.border,
   },
   scoreSection: {
     alignItems: "center",
     gap: 12,
     paddingVertical: 8,
+    backgroundColor: Colors.surface,
+    borderRadius: 8,
+    borderWidth: 3,
+    borderColor: Colors.border,
+    paddingHorizontal: 16,
+    shadowColor: Colors.border,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 4,
+  },
+  scoreEmoji: {
+    fontSize: 22,
+    marginBottom: 4,
   },
   scoreRingOuter: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    borderWidth: 4,
+    borderWidth: 5,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.dark,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 4,
+    marginTop: 8,
   },
   scoreRingInner: {
     alignItems: "center",
@@ -205,53 +237,74 @@ const vStyles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     marginBottom: 4,
+    justifyContent: "center",
+  },
+  tipsHeaderEmoji: {
+    fontSize: 16,
   },
   tipCard: {
     backgroundColor: Colors.surface,
-    borderRadius: 14,
-    padding: 16,
+    borderRadius: 4,
+    padding: 14,
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 14,
-    borderWidth: 1,
+    gap: 12,
+    borderWidth: 2,
     borderColor: Colors.border,
+    borderStyle: "dashed",
+    shadowColor: Colors.border,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 2,
   },
   tipNumberBadge: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: 0,
     backgroundColor: Colors.accent,
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
     marginTop: 1,
+    borderWidth: 2,
+    borderColor: Colors.accentDark,
   },
   footer: {
     paddingHorizontal: 24,
     paddingTop: 12,
-    borderTopWidth: 1,
+    borderTopWidth: 2,
     borderTopColor: Colors.border,
+    backgroundColor: Colors.dark,
   },
   tryAnotherButton: {
     backgroundColor: Colors.accent,
-    borderRadius: 14,
+    borderRadius: 4,
     paddingVertical: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
+    borderWidth: 3,
+    borderColor: Colors.accentDark,
+    shadowColor: Colors.accentDark,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 4,
   },
   buttonPressed: {
-    opacity: 0.75,
-    transform: [{ scale: 0.98 }],
+    opacity: 0.8,
+    transform: [{ scale: 0.97 }],
   },
 });
 
 const tStyles = StyleSheet.create({
   headerTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_600SemiBold",
-    color: Colors.textPrimary,
+    fontSize: 13,
+    fontFamily: "PressStart2P_400Regular",
+    color: Colors.accent,
+    lineHeight: 20,
   },
   scoreNumber: {
     fontSize: 36,
@@ -265,39 +318,41 @@ const tStyles = StyleSheet.create({
     marginLeft: 2,
   },
   label: {
-    fontSize: 22,
+    fontSize: 20,
     fontFamily: "Inter_700Bold",
     letterSpacing: 0.5,
   },
   summary: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_400Regular",
     color: Colors.textSecondary,
     textAlign: "center",
     lineHeight: 22,
     paddingHorizontal: 8,
+    paddingBottom: 8,
   },
   tipsSectionTitle: {
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
+    fontSize: 13,
+    fontFamily: "PressStart2P_400Regular",
     color: Colors.accent,
-    letterSpacing: 0.5,
+    lineHeight: 20,
   },
   tipNumber: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: "Inter_700Bold",
-    color: Colors.dark,
+    color: "#fff",
   },
   tipText: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_400Regular",
     color: Colors.textPrimary,
     lineHeight: 22,
   },
   tryAnotherText: {
-    color: Colors.dark,
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
+    color: "#fff",
+    fontSize: 15,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.5,
   },
 });

@@ -169,8 +169,8 @@ export default function HomeScreen() {
   if (!domain) {
     return (
       <View style={[styles.container, { alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }]}>
-        <Ionicons name="warning-outline" size={48} color={Colors.accent} />
-        <Text style={[styles.promptText, { textAlign: "center", marginTop: 16 }]}>Configuration Error</Text>
+        <Text style={styles.mainEmoji}>⚠️</Text>
+        <Text style={[styles.promptText, { textAlign: "center", marginTop: 16 }]}>Config Error</Text>
         <Text style={[styles.tagline, { textAlign: "center", marginTop: 8 }]}>
           The API domain is not configured. Please check your environment setup.
         </Text>
@@ -187,18 +187,27 @@ export default function HomeScreen() {
         ]}
       >
         <View style={styles.header}>
-          <Text style={styles.wordmark}>STYLIST</Text>
-          <Text style={styles.tagline}>Your personal AI fashion advisor</Text>
+          <Text style={styles.wordmark}>ChibiFit</Text>
+          <View style={styles.taglineRow}>
+            <Text style={styles.taglineEmoji}>🌸</Text>
+            <Text style={styles.tagline}>your AI style advisor</Text>
+            <Text style={styles.taglineEmoji}>🌸</Text>
+          </View>
         </View>
 
         <View style={styles.iconContainer}>
-          <View style={styles.iconCircle}>
-            <Ionicons name="shirt-outline" size={64} color={Colors.accent} />
+          <View style={styles.iconBox}>
+            <Text style={styles.mainEmoji}>👗</Text>
+          </View>
+          <View style={styles.floatingStars}>
+            <Text style={styles.starEmoji}>✨</Text>
+            <Text style={styles.starEmoji}>💕</Text>
+            <Text style={styles.starEmoji}>✨</Text>
           </View>
         </View>
 
         <View style={styles.actionsContainer}>
-          <Text style={styles.promptText}>Upload or capture your outfit</Text>
+          <Text style={styles.promptText}>snap or upload your fit! 🎀</Text>
 
           <Pressable
             testID="camera-button"
@@ -208,7 +217,7 @@ export default function HomeScreen() {
             ]}
             onPress={takePhoto}
           >
-            <Ionicons name="camera" size={20} color={Colors.dark} />
+            <Ionicons name="camera" size={20} color="#fff" />
             <Text style={styles.primaryButtonText}>Take a Photo</Text>
           </Pressable>
 
@@ -242,7 +251,7 @@ export default function HomeScreen() {
           >
             <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
           </Pressable>
-          <Text style={styles.previewTitle}>Your Outfit</Text>
+          <Text style={styles.previewTitle}>Your Outfit 🎀</Text>
           <View style={{ width: 40 }} />
         </View>
 
@@ -263,8 +272,8 @@ export default function HomeScreen() {
             ]}
             onPress={analyzeImage}
           >
-            <Ionicons name="sparkles" size={20} color={Colors.dark} />
-            <Text style={styles.primaryButtonText}>Analyze Outfit</Text>
+            <Ionicons name="sparkles" size={20} color="#fff" />
+            <Text style={styles.primaryButtonText}>Analyze Outfit ✨</Text>
           </Pressable>
 
           <Pressable
@@ -285,10 +294,11 @@ export default function HomeScreen() {
   return (
     <View style={[styles.container, styles.centerContent]}>
       <View style={styles.analyzingContainer}>
-        <ActivityIndicator size="large" color={Colors.accent} />
-        <Text style={styles.analyzingTitle}>Analyzing your outfit…</Text>
+        <Text style={styles.analyzingEmoji}>💕</Text>
+        <ActivityIndicator size="large" color={Colors.accent} style={{ marginVertical: 12 }} />
+        <Text style={styles.analyzingTitle}>analyzing your fit ✨</Text>
         <Text style={styles.analyzingSubtitle}>
-          Our AI stylist is reviewing your look
+          ChibiFit is reviewing your look 🌸
         </Text>
       </View>
     </View>
@@ -307,35 +317,62 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: "center",
-    marginBottom: 48,
+    marginBottom: 40,
   },
   wordmark: {
-    fontSize: 28,
-    fontFamily: "Inter_700Bold",
+    fontSize: 22,
+    fontFamily: "PressStart2P_400Regular",
     color: Colors.accent,
-    letterSpacing: 6,
+    letterSpacing: 2,
+    textShadowColor: Colors.accentLight,
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 0,
+  },
+  taglineRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 10,
+  },
+  taglineEmoji: {
+    fontSize: 14,
   },
   tagline: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
     color: Colors.textSecondary,
-    marginTop: 6,
     letterSpacing: 0.3,
   },
   iconContainer: {
     alignItems: "center",
     flex: 1,
     justifyContent: "center",
+    gap: 12,
   },
-  iconCircle: {
+  iconBox: {
     width: 140,
     height: 140,
-    borderRadius: 70,
-    backgroundColor: Colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    borderRadius: 8,
+    backgroundColor: Colors.surface,
+    borderWidth: 3,
+    borderColor: Colors.accent,
     alignItems: "center",
     justifyContent: "center",
+    shadowColor: Colors.accent,
+    shadowOffset: { width: 4, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 0,
+    elevation: 4,
+  },
+  mainEmoji: {
+    fontSize: 64,
+  },
+  floatingStars: {
+    flexDirection: "row",
+    gap: 16,
+  },
+  starEmoji: {
+    fontSize: 20,
   },
   actionsContainer: {
     gap: 12,
@@ -343,44 +380,58 @@ const styles = StyleSheet.create({
   },
   promptText: {
     textAlign: "center",
-    fontSize: 15,
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
     color: Colors.textSecondary,
     marginBottom: 8,
   },
   primaryButton: {
     backgroundColor: Colors.accent,
-    borderRadius: 14,
+    borderRadius: 4,
     paddingVertical: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
+    borderWidth: 3,
+    borderColor: Colors.accentDark,
+    shadowColor: Colors.accentDark,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 4,
   },
   primaryButtonText: {
-    color: Colors.dark,
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
+    color: "#fff",
+    fontSize: 15,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.5,
   },
   secondaryButton: {
     backgroundColor: Colors.surface,
-    borderRadius: 14,
+    borderRadius: 4,
     paddingVertical: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
-    borderWidth: 1,
+    borderWidth: 3,
     borderColor: Colors.border,
+    shadowColor: Colors.border,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 4,
   },
   secondaryButtonText: {
-    color: Colors.textPrimary,
-    fontSize: 16,
-    fontFamily: "Inter_500Medium",
+    color: Colors.accent,
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.5,
   },
   buttonPressed: {
-    opacity: 0.75,
-    transform: [{ scale: 0.98 }],
+    opacity: 0.8,
+    transform: [{ scale: 0.97 }],
   },
   previewHeader: {
     flexDirection: "row",
@@ -395,15 +446,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   previewTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_600SemiBold",
+    fontSize: 16,
+    fontFamily: "Inter_700Bold",
     color: Colors.textPrimary,
   },
   previewImage: {
     flex: 1,
-    borderRadius: 20,
+    borderRadius: 8,
     backgroundColor: Colors.surface,
     marginBottom: 20,
+    borderWidth: 3,
+    borderColor: Colors.border,
   },
   previewActions: {
     gap: 12,
@@ -414,24 +467,32 @@ const styles = StyleSheet.create({
   },
   ghostButtonText: {
     color: Colors.textSecondary,
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_400Regular",
+    textDecorationLine: "underline",
   },
   analyzingContainer: {
     alignItems: "center",
-    gap: 16,
+    gap: 4,
     paddingHorizontal: 24,
   },
+  analyzingEmoji: {
+    fontSize: 48,
+    marginBottom: 4,
+  },
   analyzingTitle: {
-    fontSize: 22,
-    fontFamily: "Inter_600SemiBold",
-    color: Colors.textPrimary,
-    marginTop: 16,
+    fontSize: 13,
+    fontFamily: "PressStart2P_400Regular",
+    color: Colors.accent,
+    marginTop: 4,
+    textAlign: "center",
+    lineHeight: 22,
   },
   analyzingSubtitle: {
-    fontSize: 15,
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
     color: Colors.textSecondary,
     textAlign: "center",
+    marginTop: 8,
   },
 });

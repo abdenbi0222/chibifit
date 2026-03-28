@@ -54,8 +54,6 @@ export default function HomeScreen() {
     }, [])
   );
 
-  // ── Core image-picker actions ─────────────────────────────────────────────
-
   const doPickFromGallery = useCallback(async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
@@ -127,8 +125,6 @@ export default function HomeScreen() {
     }
   }, []);
 
-  // ── Gate: check daily limit before opening camera/gallery ────────────────
-
   const runGatedAction = useCallback(async (action: PendingAction) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
@@ -147,8 +143,6 @@ export default function HomeScreen() {
     pendingActionRef.current = action;
     setAdModalVisible(true);
   }, [limitLoaded, checkAndConsumeIfFree, doTakePhoto, doPickFromGallery]);
-
-  // ── Ad modal handlers ─────────────────────────────────────────────────────
 
   const handleWatchAd = useCallback(async () => {
     setAdModalVisible(false);
@@ -190,8 +184,6 @@ export default function HomeScreen() {
     pendingActionRef.current = null;
     setAdModalVisible(false);
   }, []);
-
-  // ── Public button handlers ────────────────────────────────────────────────
 
   const pickFromGallery = () => runGatedAction("gallery");
   const takePhoto = () => runGatedAction("camera");
@@ -244,8 +236,6 @@ export default function HomeScreen() {
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
-  // ── Error screen ──────────────────────────────────────────────────────────
-
   if (!domain) {
     return (
       <View style={[styles.container, { alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }]}>
@@ -257,8 +247,6 @@ export default function HomeScreen() {
       </View>
     );
   }
-
-  // ── Home screen ───────────────────────────────────────────────────────────
 
   if (state === "home") {
     return (
@@ -332,8 +320,6 @@ export default function HomeScreen() {
     );
   }
 
-  // ── Preview screen ────────────────────────────────────────────────────────
-
   if (state === "preview") {
     return (
       <View style={[styles.container, { paddingBottom: bottomPad + 20 }]}>
@@ -387,8 +373,6 @@ export default function HomeScreen() {
       </View>
     );
   }
-
-  // ── Analyzing screen ──────────────────────────────────────────────────────
 
   return (
     <View style={[styles.container, styles.centerContent]}>

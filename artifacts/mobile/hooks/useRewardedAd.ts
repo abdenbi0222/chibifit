@@ -2,24 +2,18 @@ import { AdEventType, RewardedAd, RewardedAdEventType } from "react-native-googl
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 
-// ─── Ad Unit IDs ─────────────────────────────────────────────────────────────
-// Dev: Google official test IDs (never show real ads).
-// Production: set EXPO_PUBLIC_ADMOB_REWARDED_IOS / EXPO_PUBLIC_ADMOB_REWARDED_ANDROID
-// in your environment/secrets, then rebuild.
-// TODO: create Rewarded ad units in AdMob console (App ID: ca-app-pub-8345838164321650~8714160855)
-
-const TEST_REWARDED_IOS = "ca-app-pub-3940256099942544/1712485313";
-const TEST_REWARDED_ANDROID = "ca-app-pub-3940256099942544/5354046379";
+// TODO: Replace with your production Rewarded ad unit IDs before release.
+// Create them in AdMob console under App ID: ca-app-pub-8345838164321650~8714160855
+const REWARDED_AD_UNIT_ID_IOS = "YOUR_IOS_REWARDED_UNIT_ID";
+const REWARDED_AD_UNIT_ID_ANDROID = "YOUR_ANDROID_REWARDED_UNIT_ID";
 
 function getAdUnitId(): string {
   if (__DEV__) {
-    return Platform.OS === "ios" ? TEST_REWARDED_IOS : TEST_REWARDED_ANDROID;
+    return Platform.OS === "ios"
+      ? "ca-app-pub-3940256099942544/1712485313"
+      : "ca-app-pub-3940256099942544/5354046379";
   }
-  const iosId = process.env.EXPO_PUBLIC_ADMOB_REWARDED_IOS;
-  const androidId = process.env.EXPO_PUBLIC_ADMOB_REWARDED_ANDROID;
-  return Platform.OS === "ios"
-    ? (iosId ?? TEST_REWARDED_IOS)
-    : (androidId ?? TEST_REWARDED_ANDROID);
+  return Platform.OS === "ios" ? REWARDED_AD_UNIT_ID_IOS : REWARDED_AD_UNIT_ID_ANDROID;
 }
 
 export interface UseRewardedAdResult {
@@ -37,6 +31,7 @@ export function useRewardedAd(): UseRewardedAdResult {
       requestNonPersonalizedAdsOnly: false,
     });
     adRef.current = ad;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
     const unsubLoaded = ad.addAdEventListener(RewardedAdEventType.LOADED, () => {
       setIsReady(true);
@@ -44,6 +39,9 @@ export function useRewardedAd(): UseRewardedAdResult {
 
     const unsubError = ad.addAdEventListener(AdEventType.ERROR, () => {
       setIsReady(false);
+      retryTimer = setTimeout(() => {
+        adRef.current?.load();
+      }, 5000);
     });
 
     ad.load();
@@ -51,6 +49,7 @@ export function useRewardedAd(): UseRewardedAdResult {
     return () => {
       unsubLoaded();
       unsubError();
+      if (retryTimer) clearTimeout(retryTimer);
     };
   }, []);
 
@@ -83,6 +82,7 @@ export function useRewardedAd(): UseRewardedAdResult {
       cleanups.push(
         adRef.current.addAdEventListener(AdEventType.ERROR, () => {
           cleanup();
+          adRef.current?.load();
           resolve(false);
         })
       );

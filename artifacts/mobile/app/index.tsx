@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
-import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -34,6 +34,15 @@ export default function HomeScreen() {
   const [imageBase64, setImageBase64] = useState<string | null>(null);
   const [imageMimeType, setImageMimeType] = useState<AnalyzeOutfitRequestMimeType>(AnalyzeOutfitRequestMimeType["image/jpeg"]);
 
+  useFocusEffect(
+    useCallback(() => {
+      setState("home");
+      setImageUri(null);
+      setImageBase64(null);
+      setImageMimeType(AnalyzeOutfitRequestMimeType["image/jpeg"]);
+    }, [])
+  );
+
   const pickFromGallery = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -56,8 +65,16 @@ export default function HomeScreen() {
       const asset = result.assets[0];
       setImageUri(asset.uri);
       setImageBase64(asset.base64 ?? null);
+      const mimeFromPicker = asset.mimeType as AnalyzeOutfitRequestMimeType | undefined;
+      const validMimes: string[] = Object.values(AnalyzeOutfitRequestMimeType);
       const ext = asset.uri.split(".").pop()?.toLowerCase();
-      setImageMimeType(ext === "png" ? AnalyzeOutfitRequestMimeType["image/png"] : AnalyzeOutfitRequestMimeType["image/jpeg"]);
+      setImageMimeType(
+        mimeFromPicker && validMimes.includes(mimeFromPicker)
+          ? mimeFromPicker
+          : ext === "png"
+            ? AnalyzeOutfitRequestMimeType["image/png"]
+            : AnalyzeOutfitRequestMimeType["image/jpeg"]
+      );
       setState("preview");
     }
   };
@@ -89,7 +106,13 @@ export default function HomeScreen() {
       const asset = result.assets[0];
       setImageUri(asset.uri);
       setImageBase64(asset.base64 ?? null);
-      setImageMimeType(AnalyzeOutfitRequestMimeType["image/jpeg"]);
+      const mimeFromPicker = asset.mimeType as AnalyzeOutfitRequestMimeType | undefined;
+      const validMimes: string[] = Object.values(AnalyzeOutfitRequestMimeType);
+      setImageMimeType(
+        mimeFromPicker && validMimes.includes(mimeFromPicker)
+          ? mimeFromPicker
+          : AnalyzeOutfitRequestMimeType["image/jpeg"]
+      );
       setState("preview");
     }
   };

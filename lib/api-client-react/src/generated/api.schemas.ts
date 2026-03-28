@@ -8,3 +8,33 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface AnalyzeOutfitRequest {
+  /** Base64-encoded image data (without data URI prefix) */
+  imageBase64: string;
+  /** MIME type of the image (e.g., image/jpeg, image/png) */
+  mimeType?: string;
+}
+
+export interface OutfitAnalysis {
+  /**
+   * Rating score from 1 to 10
+   * @minimum 1
+   * @maximum 10
+   */
+  score: number;
+  /** Short label describing the rating (e.g., "Great", "Good", "Needs Work") */
+  label: string;
+  /**
+   * Actionable tips to improve the outfit
+   * @minItems 1
+   * @maxItems 5
+   */
+  tips: string[];
+  /** Brief overall summary of the outfit analysis */
+  summary: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}

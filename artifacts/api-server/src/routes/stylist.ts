@@ -1,0 +1,95 @@
+import { Router, type IRouter } from "express";
+import { openai } from "@workspace/integrations-openai-ai-server";
+import {
+  AnalyzeOutfitBody,
+  AnalyzeOutfitResponse,
+} from "@workspace/api-zod";
+
+const router: IRouter = Router();
+
+router.post("/analyze-outfit", async (req, res) => {
+  const parseResult = AnalyzeOutfitBody.safeParse(req.body);
+  if (!parseResult.success) {
+    res.status(400).json({ error: "Invalid request body" });
+    return;
+  }
+
+  const { imageBase64, mimeType = "image/jpeg" } = parseResult.data;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5.2",
+      max_completion_tokens: 1024,
+      messages: [
+        {
+          role: "system",
+          content: `You are a professional fashion stylist with 15 years of experience styling celebrities and everyday people alike. Analyze outfits critically but constructively.
+
+When analyzing an outfit, you must respond with ONLY a valid JSON object (no markdown, no code blocks) matching this exact schema:
+{
+  "score": <number 1-10>,
+  "label": <"Outstanding" | "Great" | "Good" | "Needs Work" | "Needs Help">,
+  "summary": <brief 1-2 sentence overall impression>,
+  "tips": [<2-4 specific, actionable tips to improve the outfit>]
+}
+
+Score mapping:
+- 9-10: Outstanding
+- 7-8: Great
+- 5-6: Good
+- 3-4: Needs Work
+- 1-2: Needs Help
+
+Be specific in tips, mention actual clothing items and colors. For example: "Add a brown leather belt to define the waist", "Swap the white sneakers for tan loafers to elevate the look", "Try rolling up the sleeves for a more relaxed feel".`,
+        },
+        {
+          role: "user",
+          content: [
+            {
+              type: "image_url",
+              image_url: {
+                url: `data:${mimeType};base64,${imageBase64}`,
+              },
+            },
+            {
+              type: "text",
+              text: "Please analyze this outfit and provide your professional fashion assessment as a JSON object.",
+            },
+          ],
+        },
+      ],
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) {
+      res.status(500).json({ error: "No response from AI" });
+      return;
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(content.trim());
+    } catch {
+      req.log.error({ content }, "Failed to parse AI response as JSON");
+      res.status(500).json({ error: "Failed to parse AI response" });
+      return;
+    }
+
+    const validated = AnalyzeOutfitResponse.safeParse(parsed);
+    if (!validated.success) {
+      req.log.error(
+        { parsed, errors: validated.error },
+        "AI response did not match expected schema",
+      );
+      res.status(500).json({ error: "AI response format unexpected" });
+      return;
+    }
+
+    res.json(validated.data);
+  } catch (err) {
+    req.log.error({ err }, "Error calling OpenAI");
+    res.status(500).json({ error: "Failed to analyze outfit" });
+  }
+});
+
+export default router;

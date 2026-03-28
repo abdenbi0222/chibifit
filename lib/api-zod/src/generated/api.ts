@@ -14,3 +14,44 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Analyzes a base64-encoded outfit image and returns a rating and fashion advice
+ * @summary Analyze an outfit photo
+ */
+export const analyzeOutfitBodyMimeTypeDefault = `image/jpeg`;
+
+export const AnalyzeOutfitBody = zod.object({
+  imageBase64: zod
+    .string()
+    .describe("Base64-encoded image data (without data URI prefix)"),
+  mimeType: zod
+    .string()
+    .default(analyzeOutfitBodyMimeTypeDefault)
+    .describe("MIME type of the image (e.g., image\/jpeg, image\/png)"),
+});
+
+export const analyzeOutfitResponseScoreMax = 10;
+
+export const analyzeOutfitResponseTipsMax = 5;
+
+export const AnalyzeOutfitResponse = zod.object({
+  score: zod
+    .number()
+    .min(1)
+    .max(analyzeOutfitResponseScoreMax)
+    .describe("Rating score from 1 to 10"),
+  label: zod
+    .string()
+    .describe(
+      'Short label describing the rating (e.g., \"Great\", \"Good\", \"Needs Work\")',
+    ),
+  tips: zod
+    .array(zod.string())
+    .min(1)
+    .max(analyzeOutfitResponseTipsMax)
+    .describe("Actionable tips to improve the outfit"),
+  summary: zod
+    .string()
+    .describe("Brief overall summary of the outfit analysis"),
+});

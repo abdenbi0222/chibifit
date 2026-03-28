@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: stylist
+    description: AI Fashion Stylist operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /analyze-outfit:
+    post:
+      operationId: analyzeOutfit
+      tags: [stylist]
+      summary: Analyze an outfit photo
+      description: Analyzes a base64-encoded outfit image and returns a rating and fashion advice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeOutfitRequest"
+      responses:
+        "200":
+          description: Outfit analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutfitAnalysis"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +66,48 @@ components:
           type: string
       required:
         - status
-
+    AnalyzeOutfitRequest:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          description: Base64-encoded image data (without data URI prefix)
+        mimeType:
+          type: string
+          description: MIME type of the image (e.g., image/jpeg, image/png)
+          default: image/jpeg
+      required:
+        - imageBase64
+    OutfitAnalysis:
+      type: object
+      properties:
+        score:
+          type: number
+          description: Rating score from 1 to 10
+          minimum: 1
+          maximum: 10
+        label:
+          type: string
+          description: Short label describing the rating (e.g., "Great", "Good", "Needs Work")
+        tips:
+          type: array
+          description: Actionable tips to improve the outfit
+          items:
+            type: string
+          minItems: 1
+          maxItems: 5
+        summary:
+          type: string
+          description: Brief overall summary of the outfit analysis
+      required:
+        - score
+        - label
+        - tips
+        - summary
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

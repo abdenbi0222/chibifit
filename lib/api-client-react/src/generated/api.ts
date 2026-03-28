@@ -5,18 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  AnalyzeOutfitRequest,
+  ErrorResponse,
+  HealthStatus,
+  OutfitAnalysis,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +107,90 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Analyzes a base64-encoded outfit image and returns a rating and fashion advice
+ * @summary Analyze an outfit photo
+ */
+export const getAnalyzeOutfitUrl = () => {
+  return `/api/analyze-outfit`;
+};
+
+export const analyzeOutfit = async (
+  analyzeOutfitRequest: AnalyzeOutfitRequest,
+  options?: RequestInit,
+): Promise<OutfitAnalysis> => {
+  return customFetch<OutfitAnalysis>(getAnalyzeOutfitUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(analyzeOutfitRequest),
+  });
+};
+
+export const getAnalyzeOutfitMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeOutfit>>,
+    TError,
+    { data: BodyType<AnalyzeOutfitRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeOutfit>>,
+  TError,
+  { data: BodyType<AnalyzeOutfitRequest> },
+  TContext
+> => {
+  const mutationKey = ["analyzeOutfit"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeOutfit>>,
+    { data: BodyType<AnalyzeOutfitRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeOutfit(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeOutfitMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeOutfit>>
+>;
+export type AnalyzeOutfitMutationBody = BodyType<AnalyzeOutfitRequest>;
+export type AnalyzeOutfitMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Analyze an outfit photo
+ */
+export const useAnalyzeOutfit = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeOutfit>>,
+    TError,
+    { data: BodyType<AnalyzeOutfitRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeOutfit>>,
+  TError,
+  { data: BodyType<AnalyzeOutfitRequest> },
+  TContext
+> => {
+  return useMutation(getAnalyzeOutfitMutationOptions(options));
+};

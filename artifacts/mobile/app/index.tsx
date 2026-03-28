@@ -118,7 +118,14 @@ export default function HomeScreen() {
   };
 
   const analyzeImage = async () => {
-    if (!imageBase64) return;
+    if (!imageBase64) {
+      Alert.alert(
+        "Image unavailable",
+        "The image data could not be loaded. Please try selecting a different photo.",
+        [{ text: "OK", onPress: () => setState("home") }]
+      );
+      return;
+    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setState("analyzing");
 

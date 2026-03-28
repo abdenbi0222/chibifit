@@ -94,8 +94,8 @@ components:
           description: Actionable tips to improve the outfit
           items:
             type: string
-          minItems: 1
-          maxItems: 5
+          minItems: 2
+          maxItems: 4
         summary:
           type: string
           description: Brief overall summary of the outfit analysis

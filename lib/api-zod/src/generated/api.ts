@@ -33,7 +33,8 @@ export const AnalyzeOutfitBody = zod.object({
 
 export const analyzeOutfitResponseScoreMax = 10;
 
-export const analyzeOutfitResponseTipsMax = 5;
+export const analyzeOutfitResponseTipsMin = 2;
+export const analyzeOutfitResponseTipsMax = 4;
 
 export const AnalyzeOutfitResponse = zod.object({
   score: zod
@@ -48,7 +49,7 @@ export const AnalyzeOutfitResponse = zod.object({
     ),
   tips: zod
     .array(zod.string())
-    .min(1)
+    .min(analyzeOutfitResponseTipsMin)
     .max(analyzeOutfitResponseTipsMax)
     .describe("Actionable tips to improve the outfit"),
   summary: zod

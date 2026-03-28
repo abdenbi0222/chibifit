@@ -30,8 +30,10 @@ When analyzing an outfit, you must respond with ONLY a valid JSON object (no mar
   "score": <number 1-10>,
   "label": <"Outstanding" | "Great" | "Good" | "Needs Work" | "Needs Help">,
   "summary": <brief 1-2 sentence overall impression>,
-  "tips": [<2-4 specific, actionable tips to improve the outfit>]
+  "tips": [<exactly 2 to 4 specific, actionable tips to improve the outfit>]
 }
+
+You MUST return exactly 2 to 4 tips — no more, no fewer.
 
 Score mapping:
 - 9-10: Outstanding

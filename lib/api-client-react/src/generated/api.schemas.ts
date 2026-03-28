@@ -27,8 +27,8 @@ export interface OutfitAnalysis {
   label: string;
   /**
    * Actionable tips to improve the outfit
-   * @minItems 1
-   * @maxItems 5
+   * @minItems 2
+   * @maxItems 4
    */
   tips: string[];
   /** Brief overall summary of the outfit analysis */

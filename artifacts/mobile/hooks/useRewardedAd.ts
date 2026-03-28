@@ -1,4 +1,3 @@
-import { AdEventType, RewardedAd, RewardedAdEventType } from "react-native-google-mobile-ads";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 
@@ -16,6 +15,12 @@ function getAdUnitId(): string {
   return Platform.OS === "ios" ? REWARDED_AD_UNIT_ID_IOS : REWARDED_AD_UNIT_ID_ANDROID;
 }
 
+// Load native AdMob module at startup. Returns null in Expo Go and other
+// environments where the native binary was not compiled with this module.
+type AdMobModule = typeof import("react-native-google-mobile-ads");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const adMob: AdMobModule | null = (() => { try { return require("react-native-google-mobile-ads"); } catch { return null; } })();
+
 export interface UseRewardedAdResult {
   isReady: boolean;
   isUnsupported: boolean;
@@ -24,9 +29,12 @@ export interface UseRewardedAdResult {
 
 export function useRewardedAd(): UseRewardedAdResult {
   const [isReady, setIsReady] = useState(false);
-  const adRef = useRef<ReturnType<typeof RewardedAd.createForAdRequest> | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const adRef = useRef<any>(null);
 
   useEffect(() => {
+    if (!adMob) return;
+    const { RewardedAd, RewardedAdEventType, AdEventType } = adMob;
     const ad = RewardedAd.createForAdRequest(getAdUnitId(), {
       requestNonPersonalizedAdsOnly: false,
     });
@@ -55,11 +63,12 @@ export function useRewardedAd(): UseRewardedAdResult {
 
   const showAd = useCallback((): Promise<boolean> => {
     return new Promise((resolve) => {
-      if (!adRef.current || !isReady) {
+      if (!adMob || !adRef.current || !isReady) {
         resolve(false);
         return;
       }
 
+      const { RewardedAdEventType, AdEventType } = adMob;
       let earned = false;
       const cleanups: Array<() => void> = [];
       const cleanup = () => cleanups.forEach((fn) => fn());
@@ -90,6 +99,10 @@ export function useRewardedAd(): UseRewardedAdResult {
       adRef.current.show();
     });
   }, [isReady]);
+
+  if (!adMob) {
+    return { isReady: false, isUnsupported: true, showAd: async () => false };
+  }
 
   return { isReady, isUnsupported: false, showAd };
 }

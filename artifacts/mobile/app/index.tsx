@@ -150,7 +150,7 @@ export default function HomeScreen() {
     if (adUnsupported) {
       Alert.alert(
         "Ads Unavailable",
-        "Ads are not available on this platform. Try again on your mobile device.",
+        "Rewarded ads require a full app build and are not available in Expo Go or the web preview. They will work once the app is published.",
       );
       return;
     }

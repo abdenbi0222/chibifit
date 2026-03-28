@@ -26,10 +26,10 @@ function getScoreColor(score: number): string {
 function ScoreRing({ score }: { score: number }) {
   const color = getScoreColor(score);
   return (
-    <View style={[styles.scoreRingOuter, { borderColor: color }]}>
-      <View style={styles.scoreRingInner}>
-        <Text style={[styles.scoreNumber, { color }]}>{score.toFixed(1)}</Text>
-        <Text style={styles.scoreOutOf}>/ 10</Text>
+    <View style={[vStyles.scoreRingOuter, { borderColor: color }]}>
+      <View style={vStyles.scoreRingInner}>
+        <Text style={[tStyles.scoreNumber, { color }]}>{score.toFixed(1)}</Text>
+        <Text style={tStyles.scoreOutOf}>/ 10</Text>
       </View>
     </View>
   );
@@ -65,78 +65,78 @@ export default function ResultsScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingBottom: bottomPad }]}>
-      <View style={[styles.header, { paddingTop: topPad + 12 }]}>
+    <View style={[vStyles.container, { paddingBottom: bottomPad }]}>
+      <View style={[vStyles.header, { paddingTop: topPad + 12 }]}>
         <Pressable
           testID="back-to-home"
           onPress={handleTryAnother}
           style={({ pressed }) => [
-            styles.backButton,
+            vStyles.backButton,
             pressed && { opacity: 0.6 },
           ]}
         >
           <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
         </Pressable>
-        <Text style={styles.headerTitle}>Your Analysis</Text>
+        <Text style={tStyles.headerTitle}>Your Analysis</Text>
         <View style={{ width: 40 }} />
       </View>
 
       <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
+        style={vStyles.scrollView}
+        contentContainerStyle={vStyles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         {imageUri ? (
           <Image
             source={{ uri: imageUri }}
-            style={styles.outfitThumbnail}
+            style={vStyles.outfitThumbnail}
             resizeMode="cover"
           />
         ) : null}
 
-        <View style={styles.scoreSection}>
+        <View style={vStyles.scoreSection}>
           <ScoreRing score={score} />
-          <Text style={[styles.label, { color: getScoreColor(score) }]}>
+          <Text style={[tStyles.label, { color: getScoreColor(score) }]}>
             {label}
           </Text>
-          <Text style={styles.summary}>{summary}</Text>
+          <Text style={tStyles.summary}>{summary}</Text>
         </View>
 
-        <View style={styles.tipsSection}>
-          <View style={styles.tipsSectionHeader}>
+        <View style={vStyles.tipsSection}>
+          <View style={vStyles.tipsSectionHeader}>
             <Ionicons name="sparkles" size={16} color={Colors.accent} />
-            <Text style={styles.tipsSectionTitle}>Style Tips</Text>
+            <Text style={tStyles.tipsSectionTitle}>Style Tips</Text>
           </View>
 
           {tips.map((tip, index) => (
-            <View key={index} style={styles.tipCard} testID={`tip-${index}`}>
-              <View style={styles.tipNumberBadge}>
-                <Text style={styles.tipNumber}>{index + 1}</Text>
+            <View key={index} style={vStyles.tipCard} testID={`tip-${index}`}>
+              <View style={vStyles.tipNumberBadge}>
+                <Text style={tStyles.tipNumber}>{index + 1}</Text>
               </View>
-              <Text style={styles.tipText}>{tip}</Text>
+              <Text style={tStyles.tipText}>{tip}</Text>
             </View>
           ))}
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: bottomPad + 8 }]}>
+      <View style={[vStyles.footer, { paddingBottom: bottomPad + 8 }]}>
         <Pressable
           testID="try-another-button"
           style={({ pressed }) => [
-            styles.tryAnotherButton,
-            pressed && styles.buttonPressed,
+            vStyles.tryAnotherButton,
+            pressed && vStyles.buttonPressed,
           ]}
           onPress={handleTryAnother}
         >
           <Ionicons name="camera-outline" size={20} color={Colors.dark} />
-          <Text style={styles.tryAnotherText}>Try Another Outfit</Text>
+          <Text style={tStyles.tryAnotherText}>Try Another Outfit</Text>
         </Pressable>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const vStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.dark,
@@ -153,11 +153,6 @@ const styles = StyleSheet.create({
     height: 40,
     alignItems: "center",
     justifyContent: "center",
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_600SemiBold",
-    color: Colors.textPrimary,
   },
   scrollView: {
     flex: 1,
@@ -190,7 +185,63 @@ const styles = StyleSheet.create({
   scoreRingInner: {
     alignItems: "center",
     flexDirection: "row",
-    alignContent: "baseline",
+    gap: 2,
+  },
+  tipsSection: {
+    gap: 10,
+  },
+  tipsSectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 4,
+  },
+  tipCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: 14,
+    padding: 16,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 14,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  tipNumberBadge: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: Colors.accent,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+    marginTop: 1,
+  },
+  footer: {
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+  },
+  tryAnotherButton: {
+    backgroundColor: Colors.accent,
+    borderRadius: 14,
+    paddingVertical: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  buttonPressed: {
+    opacity: 0.75,
+    transform: [{ scale: 0.98 }],
+  },
+});
+
+const tStyles = StyleSheet.create({
+  headerTitle: {
+    fontSize: 18,
+    fontFamily: "Inter_600SemiBold",
+    color: Colors.textPrimary,
   },
   scoreNumber: {
     fontSize: 36,
@@ -216,40 +267,11 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     paddingHorizontal: 8,
   },
-  tipsSection: {
-    gap: 10,
-  },
-  tipsSectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 4,
-  },
   tipsSectionTitle: {
     fontSize: 16,
     fontFamily: "Inter_600SemiBold",
     color: Colors.accent,
     letterSpacing: 0.5,
-  },
-  tipCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: 14,
-    padding: 16,
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 14,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  tipNumberBadge: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: Colors.accent,
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-    marginTop: 1,
   },
   tipNumber: {
     fontSize: 13,
@@ -263,28 +285,9 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     lineHeight: 22,
   },
-  footer: {
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-  },
-  tryAnotherButton: {
-    backgroundColor: Colors.accent,
-    borderRadius: 14,
-    paddingVertical: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-  },
   tryAnotherText: {
     color: Colors.dark,
     fontSize: 16,
     fontFamily: "Inter_600SemiBold",
-  },
-  buttonPressed: {
-    opacity: 0.75,
-    transform: [{ scale: 0.98 }],
   },
 });

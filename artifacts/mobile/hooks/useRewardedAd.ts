@@ -1,23 +1,12 @@
-// Native (iOS / Android) implementation of useRewardedAd.
-// Metro uses useRewardedAd.web.ts on web, so this file is never
-// bundled for the web platform.
-
 import { AdEventType, RewardedAd, RewardedAdEventType } from "react-native-google-mobile-ads";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 
-// ─── Ad Unit IDs ────────────────────────────────────────────────────────────
-// In development (__DEV__), official Google test IDs are used automatically.
-//
-// Before releasing to production:
-//   1. Open your AdMob console at https://apps.admob.com
-//   2. Select app ca-app-pub-8345838164321650~8714160855
-//   3. Create a new "Rewarded" ad unit for iOS and one for Android
-//   4. Replace the placeholder strings below with your real ad unit IDs
-//
-// ✅ TODO: Replace these with your real production Rewarded Ad Unit IDs
-const REWARDED_AD_UNIT_ID_IOS = "YOUR_IOS_REWARDED_UNIT_ID";
-const REWARDED_AD_UNIT_ID_ANDROID = "YOUR_ANDROID_REWARDED_UNIT_ID";
+// ─── Ad Unit IDs ─────────────────────────────────────────────────────────────
+// Dev: Google official test IDs (never show real ads).
+// Production: set EXPO_PUBLIC_ADMOB_REWARDED_IOS / EXPO_PUBLIC_ADMOB_REWARDED_ANDROID
+// in your environment/secrets, then rebuild.
+// TODO: create Rewarded ad units in AdMob console (App ID: ca-app-pub-8345838164321650~8714160855)
 
 const TEST_REWARDED_IOS = "ca-app-pub-3940256099942544/1712485313";
 const TEST_REWARDED_ANDROID = "ca-app-pub-3940256099942544/5354046379";
@@ -26,10 +15,12 @@ function getAdUnitId(): string {
   if (__DEV__) {
     return Platform.OS === "ios" ? TEST_REWARDED_IOS : TEST_REWARDED_ANDROID;
   }
-  return Platform.OS === "ios" ? REWARDED_AD_UNIT_ID_IOS : REWARDED_AD_UNIT_ID_ANDROID;
+  const iosId = process.env.EXPO_PUBLIC_ADMOB_REWARDED_IOS;
+  const androidId = process.env.EXPO_PUBLIC_ADMOB_REWARDED_ANDROID;
+  return Platform.OS === "ios"
+    ? (iosId ?? TEST_REWARDED_IOS)
+    : (androidId ?? TEST_REWARDED_ANDROID);
 }
-
-// ─── Hook ────────────────────────────────────────────────────────────────────
 
 export interface UseRewardedAdResult {
   isReady: boolean;

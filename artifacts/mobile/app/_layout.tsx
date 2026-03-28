@@ -19,6 +19,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Colors from "@/constants/colors";
+import { initMobileAds } from "@/utils/initMobileAds";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -53,6 +54,10 @@ export default function RootLayout() {
 
   const fontsLoaded = interLoaded && pixelLoaded;
   const fontError = interError || pixelError;
+
+  useEffect(() => {
+    initMobileAds().catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {

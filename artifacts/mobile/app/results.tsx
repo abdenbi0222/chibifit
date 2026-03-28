@@ -114,14 +114,18 @@ export default function ResultsScreen() {
             <Text style={tStyles.tipsSectionTitle}>Style Tips</Text>
           </View>
 
-          {tips.map((tip, index) => (
-            <View key={index} style={vStyles.tipCard} testID={`tip-${index}`}>
-              <View style={vStyles.tipNumberBadge}>
-                <Text style={tStyles.tipNumber}>{index + 1}</Text>
+          {tips.length === 0 ? (
+            <Text style={tStyles.tipText}>No tips available for this outfit.</Text>
+          ) : (
+            tips.map((tip, index) => (
+              <View key={index} style={vStyles.tipCard} testID={`tip-${index}`}>
+                <View style={vStyles.tipNumberBadge}>
+                  <Text style={tStyles.tipNumber}>{index + 1}</Text>
+                </View>
+                <Text style={tStyles.tipText}>{tip}</Text>
               </View>
-              <Text style={tStyles.tipText}>{tip}</Text>
-            </View>
-          ))}
+            ))
+          )}
         </View>
       </ScrollView>
 

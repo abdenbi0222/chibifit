@@ -16,6 +16,16 @@ router.post("/analyze-outfit", async (req, res) => {
 
   const { imageBase64, mimeType = "image/jpeg" } = parseResult.data;
 
+  const MAX_BASE64_LENGTH = 20 * 1024 * 1024;
+  if (imageBase64.length > MAX_BASE64_LENGTH) {
+    res.status(400).json({ error: "Image too large. Maximum size is ~15MB." });
+    return;
+  }
+  if (imageBase64.length < 100) {
+    res.status(400).json({ error: "Invalid image data." });
+    return;
+  }
+
   try {
     const response = await openai.chat.completions.create({
       model: "gpt-5.2",

@@ -42,7 +42,7 @@ export default function HomeScreen() {
 
   const pendingActionRef = useRef<PendingAction>(null);
 
-  const { hasUsedFree, recordUsage, isLoaded: limitLoaded } = useDailyLimit();
+  const { hasUsedFree, checkAndConsumeIfFree, recordAdUsage, isLoaded: limitLoaded } = useDailyLimit();
   const { isReady: adIsReady, isUnsupported: adUnsupported, showAd } = useRewardedAd();
 
   useFocusEffect(
@@ -134,9 +134,10 @@ export default function HomeScreen() {
 
     if (!limitLoaded) return;
 
-    if (!hasUsedFree) {
-      // First free use of the day — record and proceed
-      await recordUsage();
+    // Always re-reads storage + resets on new day — safe across midnight
+    const wasFree = await checkAndConsumeIfFree();
+    if (wasFree) {
+      // Free use consumed — proceed directly
       if (action === "camera") await doTakePhoto();
       else await doPickFromGallery();
       return;
@@ -145,7 +146,7 @@ export default function HomeScreen() {
     // Free use already consumed — show ad gate
     pendingActionRef.current = action;
     setAdModalVisible(true);
-  }, [limitLoaded, hasUsedFree, recordUsage, doTakePhoto, doPickFromGallery]);
+  }, [limitLoaded, checkAndConsumeIfFree, doTakePhoto, doPickFromGallery]);
 
   // ── Ad modal handlers ─────────────────────────────────────────────────────
 
@@ -172,7 +173,7 @@ export default function HomeScreen() {
 
     if (earned) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      await recordUsage();
+      await recordAdUsage();
       const action = pendingActionRef.current;
       pendingActionRef.current = null;
       if (action === "camera") await doTakePhoto();
@@ -183,7 +184,7 @@ export default function HomeScreen() {
         "You need to watch the full ad to unlock another analysis.",
       );
     }
-  }, [adUnsupported, adIsReady, showAd, recordUsage, doTakePhoto, doPickFromGallery]);
+  }, [adUnsupported, adIsReady, showAd, recordAdUsage, doTakePhoto, doPickFromGallery]);
 
   const handleDeclineAd = useCallback(() => {
     pendingActionRef.current = null;

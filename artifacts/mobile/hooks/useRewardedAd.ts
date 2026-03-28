@@ -7,22 +7,26 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 
 // ─── Ad Unit IDs ────────────────────────────────────────────────────────────
-// Official Google test IDs — safe for development.
-// Replace the PROD_* values with your real Rewarded Ad Unit IDs before release.
-// Create a Rewarded Ad Unit in your AdMob console under:
-//   App ID: ca-app-pub-8345838164321650~8714160855
+// In development (__DEV__), official Google test IDs are used automatically.
+//
+// Before releasing to production:
+//   1. Open your AdMob console at https://apps.admob.com
+//   2. Select app ca-app-pub-8345838164321650~8714160855
+//   3. Create a new "Rewarded" ad unit for iOS and one for Android
+//   4. Replace the placeholder strings below with your real ad unit IDs
+//
+// ✅ TODO: Replace these with your real production Rewarded Ad Unit IDs
+const REWARDED_AD_UNIT_ID_IOS = "YOUR_IOS_REWARDED_UNIT_ID";
+const REWARDED_AD_UNIT_ID_ANDROID = "YOUR_ANDROID_REWARDED_UNIT_ID";
+
 const TEST_REWARDED_IOS = "ca-app-pub-3940256099942544/1712485313";
 const TEST_REWARDED_ANDROID = "ca-app-pub-3940256099942544/5354046379";
-
-// TODO: Replace with your production Rewarded Ad Unit IDs before release
-const PROD_REWARDED_IOS = "YOUR_IOS_REWARDED_UNIT_ID";
-const PROD_REWARDED_ANDROID = "YOUR_ANDROID_REWARDED_UNIT_ID";
 
 function getAdUnitId(): string {
   if (__DEV__) {
     return Platform.OS === "ios" ? TEST_REWARDED_IOS : TEST_REWARDED_ANDROID;
   }
-  return Platform.OS === "ios" ? PROD_REWARDED_IOS : PROD_REWARDED_ANDROID;
+  return Platform.OS === "ios" ? REWARDED_AD_UNIT_ID_IOS : REWARDED_AD_UNIT_ID_ANDROID;
 }
 
 // ─── Hook ────────────────────────────────────────────────────────────────────

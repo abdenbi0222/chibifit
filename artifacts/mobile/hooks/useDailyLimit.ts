@@ -16,65 +16,87 @@ function todayString(): string {
   return `${y}-${m}-${day}`;
 }
 
-interface UseDailyLimitResult {
+async function readUsage(): Promise<DailyUsage> {
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    if (!raw) return { date: todayString(), count: 0 };
+    const parsed: DailyUsage = JSON.parse(raw);
+    return parsed;
+  } catch {
+    return { date: todayString(), count: 0 };
+  }
+}
+
+async function writeUsage(usage: DailyUsage): Promise<void> {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(usage));
+  } catch {
+    // silently ignore — in-memory state still tracks the session correctly
+  }
+}
+
+export interface UseDailyLimitResult {
+  /** Cached for UI display only. Always re-validated by checkAndConsumeIfFree. */
   hasUsedFree: boolean;
-  recordUsage: () => Promise<void>;
+  /**
+   * Atomically reads storage, resets count on a new day, then either:
+   * - If count === 0: writes count=1, updates state, returns true (free use consumed — proceed directly).
+   * - If count >= 1: returns false (ad is required before proceeding).
+   */
+  checkAndConsumeIfFree: () => Promise<boolean>;
+  /**
+   * Called after a successful ad reward. Always re-reads storage first,
+   * resets on a new day if needed, then increments count.
+   */
+  recordAdUsage: () => Promise<void>;
   isLoaded: boolean;
 }
 
 export function useDailyLimit(): UseDailyLimitResult {
-  const [count, setCount] = useState(0);
+  const [hasUsedFree, setHasUsedFree] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
+  // Populate cached UI state on mount
   useEffect(() => {
     let cancelled = false;
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
-        if (cancelled) return;
-        if (!raw) {
-          setCount(0);
-          setIsLoaded(true);
-          return;
-        }
-        try {
-          const usage: DailyUsage = JSON.parse(raw);
-          const today = todayString();
-          if (usage.date === today) {
-            setCount(usage.count);
-          } else {
-            setCount(0);
-          }
-        } catch {
-          setCount(0);
-        }
-        setIsLoaded(true);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setCount(0);
-          setIsLoaded(true);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
+    readUsage().then((usage) => {
+      if (cancelled) return;
+      const today = todayString();
+      const count = usage.date === today ? usage.count : 0;
+      setHasUsedFree(count >= 1);
+      setIsLoaded(true);
+    });
+    return () => { cancelled = true; };
   }, []);
 
-  const recordUsage = useCallback(async () => {
+  const checkAndConsumeIfFree = useCallback(async (): Promise<boolean> => {
+    const stored = await readUsage();
     const today = todayString();
-    const newCount = count + 1;
-    setCount(newCount);
-    try {
-      const usage: DailyUsage = { date: today, count: newCount };
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(usage));
-    } catch {
-      // silently ignore storage errors — the in-memory count still works
-    }
-  }, [count]);
+    // Reset count when a new day has begun (handles app staying open past midnight)
+    const currentCount = stored.date === today ? stored.count : 0;
 
-  return {
-    hasUsedFree: count >= 1,
-    recordUsage,
-    isLoaded,
-  };
+    if (currentCount === 0) {
+      // Free use available — consume it atomically
+      const newUsage: DailyUsage = { date: today, count: 1 };
+      await writeUsage(newUsage);
+      setHasUsedFree(true);
+      return true;
+    }
+
+    // Count >= 1, ad required
+    setHasUsedFree(true);
+    return false;
+  }, []);
+
+  const recordAdUsage = useCallback(async (): Promise<void> => {
+    const stored = await readUsage();
+    const today = todayString();
+    // Always derive from persisted value, reset if new day
+    const currentCount = stored.date === today ? stored.count : 0;
+    const newUsage: DailyUsage = { date: today, count: currentCount + 1 };
+    await writeUsage(newUsage);
+    setHasUsedFree(true);
+  }, []);
+
+  return { hasUsedFree, checkAndConsumeIfFree, recordAdUsage, isLoaded };
 }

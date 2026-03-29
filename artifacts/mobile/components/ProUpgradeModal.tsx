@@ -28,7 +28,12 @@ export function ProUpgradeModal({
   const [confirmingPurchase, setConfirmingPurchase] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const pkg = offerings?.current?.availablePackages[0] ?? null;
+  const pkg =
+    offerings?.current?.availablePackages.find(
+      (p) => p.identifier === "$rc_lifetime"
+    ) ??
+    offerings?.current?.availablePackages[0] ??
+    null;
   const priceString = pkg?.product.priceString ?? "—";
   const productTitle = pkg?.product.title ?? null;
   const offeringsUnavailable = !subscriptionLoading && !pkg;

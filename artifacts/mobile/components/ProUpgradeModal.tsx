@@ -22,7 +22,7 @@ export function ProUpgradeModal({
   onClose,
   onSuccess,
 }: ProUpgradeModalProps) {
-  const { offerings, purchase, restore, isPurchasing, isRestoring } =
+  const { offerings, isLoading: subscriptionLoading, purchase, restore, isPurchasing, isRestoring } =
     useSubscription();
 
   const [confirmingPurchase, setConfirmingPurchase] = useState(false);
@@ -31,6 +31,7 @@ export function ProUpgradeModal({
   const pkg = offerings?.current?.availablePackages[0] ?? null;
   const priceString = pkg?.product.priceString ?? "—";
   const productTitle = pkg?.product.title ?? null;
+  const offeringsUnavailable = !subscriptionLoading && !pkg;
 
   const handlePurchasePress = () => {
     setError(null);
@@ -115,6 +116,25 @@ export function ProUpgradeModal({
                 onPress={() => setConfirmingPurchase(false)}
               >
                 <Text style={styles.ghostButtonText}>Cancel</Text>
+              </Pressable>
+            </>
+          ) : offeringsUnavailable ? (
+            <>
+              <Text style={styles.emoji}>😕</Text>
+              <Text style={styles.title}>Upgrade{"\n"}Unavailable</Text>
+              <Text style={styles.body}>
+                The Pro upgrade could not be loaded right now. Please check
+                your connection and try again later.
+              </Text>
+              <View style={styles.divider} />
+              <Pressable
+                style={({ pressed }) => [
+                  styles.ghostButton,
+                  pressed && { opacity: 0.6 },
+                ]}
+                onPress={handleClose}
+              >
+                <Text style={styles.ghostButtonText}>Close</Text>
               </Pressable>
             </>
           ) : (

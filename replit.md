@@ -88,10 +88,20 @@ Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` 
 Expo mobile app — ChibiFit AI Fashion Stylist.
 
 - Entry: `app/_layout.tsx` — root layout with providers (QueryClient, SubscriptionProvider, SafeAreaProvider, etc.)
-- Screens: `app/index.tsx` (home + preview), `app/results.tsx` (analysis results)
+- Screens: `app/index.tsx` (home + preview), `app/results.tsx` (analysis results), `app/history.tsx` (outfit history)
 - Colors: `constants/colors.ts` — pink/pastel theme
 - Uses `@workspace/api-client-react` for typed API calls
 - Navigation: Stack with no header (headerShown: false)
+
+**Outfit History:**
+- `hooks/useOutfitHistory.ts` — AsyncStorage-backed history (max 50 entries); `saveOutfitAnalysis`, `deleteOutfitAnalysis`, `clearAllHistory`, `useOutfitHistory` hook
+- `app/history.tsx` — full history screen: cards with thumbnail, score badge, label, date; empty state; per-entry delete; clear-all
+- `app/results.tsx` — auto-saves to history on mount when analysis is valid
+- `app/index.tsx` — clock icon button (top-right) navigates to history; shows badge with entry count
+
+**Play Store configuration:**
+- `app.json`: Android package `com.chibifit.app`, `versionCode: 1`, adaptive icon with pink background, iOS `bundleIdentifier`, camera/storage permissions, `expo-image-picker` plugin
+- `eas.json`: EAS Build profiles — development (APK), preview (APK, internal), production (AAB, auto-increment)
 
 **Monetization:**
 - `hooks/useDailyLimit.ts` — 1 free analysis/day via AsyncStorage

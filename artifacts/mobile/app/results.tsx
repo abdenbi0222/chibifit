@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Colors from "@/constants/colors";
+import { saveOutfitAnalysis } from "@/hooks/useOutfitHistory";
 
 function getScoreColor(score: number): string {
   if (score >= 9) return Colors.scoreColors.great;
@@ -70,6 +71,15 @@ export default function ResultsScreen() {
 
   useEffect(() => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (score > 0 && label) {
+      saveOutfitAnalysis({
+        imageUri,
+        score,
+        label,
+        summary,
+        tips,
+      }).catch(() => {});
+    }
   }, []);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;

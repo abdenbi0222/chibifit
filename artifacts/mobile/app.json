@@ -1,22 +1,41 @@
 {
   "expo": {
     "name": "ChibiFit",
-    "slug": "mobile",
+    "slug": "chibifit",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
-    "userInterfaceStyle": "automatic",
+    "scheme": "chibifit",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#FFF0F5"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.chibifit.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "ChibiFit uses your camera to take outfit photos for AI analysis.",
+        "NSPhotoLibraryUsageDescription": "ChibiFit accesses your photo library so you can upload outfit photos for AI analysis."
+      }
     },
-    "android": {},
+    "android": {
+      "package": "com.chibifit.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#FFF0F5"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ]
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },
@@ -29,6 +48,13 @@
       ],
       "expo-font",
       "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ChibiFit accesses your photos to upload outfit photos for AI analysis.",
+          "cameraPermission": "ChibiFit uses your camera to take outfit photos for AI analysis."
+        }
+      ],
       [
         "react-native-google-mobile-ads",
         {

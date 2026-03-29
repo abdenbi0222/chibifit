@@ -22,6 +22,7 @@ import Colors from "@/constants/colors";
 import { useDailyLimit } from "@/hooks/useDailyLimit";
 import { useRewardedAd } from "@/hooks/useRewardedAd";
 import { useSubscription } from "@/lib/revenuecat";
+import { useOutfitHistory } from "@/hooks/useOutfitHistory";
 
 const rawDomain = process.env.EXPO_PUBLIC_DOMAIN;
 const domain = rawDomain?.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -48,6 +49,7 @@ export default function HomeScreen() {
   const { hasUsedFree, checkAndConsumeIfFree, recordAdUsage, isLoaded: limitLoaded } = useDailyLimit();
   const { isReady: adIsReady, isUnsupported: adUnsupported, showAd } = useRewardedAd();
   const { isSubscribed, isLoading: subscriptionLoading } = useSubscription();
+  const { entries: historyEntries } = useOutfitHistory();
 
   useFocusEffect(
     useCallback(() => {
@@ -289,6 +291,28 @@ export default function HomeScreen() {
           onSuccess={handleProSuccess}
         />
 
+        <View style={styles.topBar}>
+          <View style={{ width: 40 }} />
+          <View style={{ flex: 1 }} />
+          <Pressable
+            testID="history-button"
+            style={({ pressed }) => [
+              styles.historyButton,
+              pressed && { opacity: 0.6 },
+            ]}
+            onPress={() => router.push("/history")}
+          >
+            <Ionicons name="time-outline" size={22} color={Colors.textSecondary} />
+            {historyEntries.length > 0 && (
+              <View style={styles.historyBadge}>
+                <Text style={styles.historyBadgeText}>
+                  {historyEntries.length > 99 ? "99+" : historyEntries.length}
+                </Text>
+              </View>
+            )}
+          </Pressable>
+        </View>
+
         <View style={styles.header}>
           <Text style={styles.wordmark}>ChibiFit</Text>
           <View style={styles.taglineRow}>
@@ -445,6 +469,37 @@ const styles = StyleSheet.create({
   centerContent: {
     justifyContent: "center",
     alignItems: "center",
+  },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    marginBottom: 8,
+  },
+  historyButton: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  historyBadge: {
+    position: "absolute",
+    top: 4,
+    right: 2,
+    backgroundColor: Colors.accent,
+    borderRadius: 8,
+    minWidth: 16,
+    height: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 3,
+  },
+  historyBadgeText: {
+    color: "#fff",
+    fontSize: 9,
+    fontFamily: "Inter_700Bold",
+    lineHeight: 13,
   },
   header: {
     alignItems: "center",

@@ -9,7 +9,7 @@ import {
 } from "react-native";
 
 import Colors from "@/constants/colors";
-import { useSubscription } from "@/lib/revenuecat";
+import { REVENUECAT_ENTITLEMENT_IDENTIFIER, useSubscription } from "@/lib/revenuecat";
 
 interface ProUpgradeModalProps {
   visible: boolean;
@@ -30,7 +30,7 @@ export function ProUpgradeModal({
 
   const pkg = offerings?.current?.availablePackages[0] ?? null;
   const priceString = pkg?.product.priceString ?? "—";
-  const productTitle = pkg?.product.title ?? "ChibiFit Pro";
+  const productTitle = pkg?.product.title ?? null;
 
   const handlePurchasePress = () => {
     setError(null);
@@ -55,8 +55,12 @@ export function ProUpgradeModal({
   const handleRestore = async () => {
     setError(null);
     try {
-      await restore();
-      onSuccess();
+      const customerInfo = await restore();
+      if (customerInfo.entitlements.active[REVENUECAT_ENTITLEMENT_IDENTIFIER]) {
+        onSuccess();
+      } else {
+        setError("No active Pro subscription found. Purchase ChibiFit Pro to unlock it.");
+      }
     } catch {
       setError("Could not restore purchases. Please try again.");
     }
@@ -85,7 +89,7 @@ export function ProUpgradeModal({
               <Text style={styles.emoji}>✨</Text>
               <Text style={styles.title}>Confirm Purchase</Text>
               <Text style={styles.body}>
-                You are about to purchase {productTitle} for {priceString}.
+                You are about to purchase {productTitle ?? pkg?.product.title ?? "this product"} for {priceString}.
                 {"\n"}(Test store — no real charge)
               </Text>
               <View style={styles.divider} />
@@ -116,7 +120,14 @@ export function ProUpgradeModal({
           ) : (
             <>
               <Text style={styles.emoji}>👑</Text>
-              <Text style={styles.title}>ChibiFit Pro</Text>
+              {productTitle ? (
+                <Text style={styles.title}>{productTitle}</Text>
+              ) : (
+                <ActivityIndicator
+                  color={Colors.accent}
+                  style={{ marginBottom: 16 }}
+                />
+              )}
               <Text style={styles.body}>
                 Unlock unlimited outfit analyses and skip all ads — forever, for
                 a single one-time purchase.

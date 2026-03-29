@@ -1,15 +1,35 @@
 import { createClient } from "@replit/revenuecat-sdk/client";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let connectionSettings: any;
+interface ConnectorSettings {
+  access_token?: string;
+  expires_at?: string;
+  oauth?: {
+    credentials?: {
+      access_token?: string;
+    };
+  };
+}
+
+interface ConnectorItem {
+  settings?: ConnectorSettings;
+}
+
+interface ConnectorResponse {
+  items?: ConnectorItem[];
+}
+
+let cachedItem: ConnectorItem | undefined;
 
 async function getApiKey() {
+  const settings = cachedItem?.settings;
   if (
-    connectionSettings &&
-    connectionSettings.settings.expires_at &&
-    new Date(connectionSettings.settings.expires_at).getTime() > Date.now()
+    settings?.expires_at &&
+    new Date(settings.expires_at).getTime() > Date.now()
   ) {
-    return connectionSettings.settings.access_token;
+    const token =
+      settings.access_token ??
+      settings.oauth?.credentials?.access_token;
+    if (token) return token;
   }
 
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
@@ -23,7 +43,7 @@ async function getApiKey() {
     throw new Error("X-Replit-Token not found for repl/depl");
   }
 
-  connectionSettings = await fetch(
+  const json = (await fetch(
     "https://" +
       hostname +
       "/api/v2/connection?include_secrets=true&connector_names=revenuecat",
@@ -33,15 +53,15 @@ async function getApiKey() {
         "X-Replit-Token": xReplitToken,
       },
     }
-  )
-    .then((res) => res.json())
-    .then((data) => data.items?.[0]);
+  ).then((res) => res.json())) as ConnectorResponse;
+
+  cachedItem = json.items?.[0];
 
   const accessToken =
-    connectionSettings?.settings?.access_token ||
-    connectionSettings?.settings?.oauth?.credentials?.access_token;
+    cachedItem?.settings?.access_token ??
+    cachedItem?.settings?.oauth?.credentials?.access_token;
 
-  if (!connectionSettings || !accessToken) {
+  if (!cachedItem || !accessToken) {
     throw new Error("RevenueCat not connected");
   }
   return accessToken;

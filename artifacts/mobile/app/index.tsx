@@ -47,7 +47,7 @@ export default function HomeScreen() {
 
   const { hasUsedFree, checkAndConsumeIfFree, recordAdUsage, isLoaded: limitLoaded } = useDailyLimit();
   const { isReady: adIsReady, isUnsupported: adUnsupported, showAd } = useRewardedAd();
-  const { isSubscribed } = useSubscription();
+  const { isSubscribed, isLoading: subscriptionLoading } = useSubscription();
 
   useFocusEffect(
     useCallback(() => {
@@ -132,13 +132,13 @@ export default function HomeScreen() {
   const runGatedAction = useCallback(async (action: PendingAction) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
+    if (subscriptionLoading || !limitLoaded) return;
+
     if (isSubscribed) {
       if (action === "camera") await doTakePhoto();
       else await doPickFromGallery();
       return;
     }
-
-    if (!limitLoaded) return;
 
     const wasFree = await checkAndConsumeIfFree();
     if (wasFree) {
@@ -149,7 +149,7 @@ export default function HomeScreen() {
 
     pendingActionRef.current = action;
     setAdModalVisible(true);
-  }, [isSubscribed, limitLoaded, checkAndConsumeIfFree, doTakePhoto, doPickFromGallery]);
+  }, [isSubscribed, subscriptionLoading, limitLoaded, checkAndConsumeIfFree, doTakePhoto, doPickFromGallery]);
 
   const handleWatchAd = useCallback(async () => {
     setAdModalVisible(false);

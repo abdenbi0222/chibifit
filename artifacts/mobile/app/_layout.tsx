@@ -24,6 +24,12 @@ import { initMobileAds } from "@/utils/initMobileAds";
 
 SplashScreen.preventAutoHideAsync();
 
+try {
+  initializeRevenueCat();
+} catch (e) {
+  console.warn("RevenueCat init failed:", e);
+}
+
 const queryClient = new QueryClient();
 
 function RootLayoutNav() {
@@ -58,11 +64,6 @@ export default function RootLayout() {
 
   useEffect(() => {
     initMobileAds().catch(() => {});
-    try {
-      initializeRevenueCat();
-    } catch (e) {
-      console.warn("RevenueCat init failed:", e);
-    }
   }, []);
 
   useEffect(() => {

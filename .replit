@@ -20,7 +20,22 @@ runButton = "Project"
 [agent]
 stack = "PNPM_WORKSPACE"
 expertMode = true
+integrations = ["revenuecat:1.0.0"]
 
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[nix]
+channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+EXPO_PUBLIC_REVENUECAT_TEST_API_KEY = "test_NNBanxceZyZnVYPLAKOHbkMtRDe"
+EXPO_PUBLIC_REVENUECAT_IOS_API_KEY = "appl_yddmwKhJsTqdoJxAuFTzXTHzOlH"
+EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY = "goog_KsviTnMWdbmTpVJvSHwdqFlGyIw"
+REVENUECAT_PROJECT_ID = "proja19d2ee4"
+REVENUECAT_TEST_STORE_APP_ID = "app4336c3ad52"
+REVENUECAT_APPLE_APP_STORE_APP_ID = "app6e3a0a0972"
+REVENUECAT_GOOGLE_PLAY_STORE_APP_ID = "app0ce5414749"

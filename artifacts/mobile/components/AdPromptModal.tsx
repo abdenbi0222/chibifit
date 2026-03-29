@@ -12,10 +12,16 @@ import Colors from "@/constants/colors";
 interface AdPromptModalProps {
   visible: boolean;
   onWatchAd: () => void;
+  onGoPro: () => void;
   onDecline: () => void;
 }
 
-export function AdPromptModal({ visible, onWatchAd, onDecline }: AdPromptModalProps) {
+export function AdPromptModal({
+  visible,
+  onWatchAd,
+  onGoPro,
+  onDecline,
+}: AdPromptModalProps) {
   return (
     <Modal
       visible={visible}
@@ -31,7 +37,7 @@ export function AdPromptModal({ visible, onWatchAd, onDecline }: AdPromptModalPr
           <Text style={styles.title}>Get Another{"\n"}Free Analysis!</Text>
 
           <Text style={styles.body}>
-            Watch a short video to unlock another outfit analysis.
+            Watch a short video ad or go Pro for unlimited analyses with no ads.
           </Text>
 
           <View style={styles.divider} />
@@ -44,6 +50,16 @@ export function AdPromptModal({ visible, onWatchAd, onDecline }: AdPromptModalPr
             onPress={onWatchAd}
           >
             <Text style={styles.watchButtonText}>Watch Ad 🎬</Text>
+          </Pressable>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.proButton,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={onGoPro}
+          >
+            <Text style={styles.proButtonText}>Go Pro ✨</Text>
           </Pressable>
 
           <Pressable
@@ -78,7 +94,6 @@ const styles = StyleSheet.create({
     paddingTop: 28,
     paddingBottom: 24,
     alignItems: "center",
-    gap: 0,
     width: "100%",
     shadowColor: Colors.accentDark,
     shadowOffset: { width: 5, height: 5 },
@@ -131,6 +146,29 @@ const styles = StyleSheet.create({
   },
   watchButtonText: {
     color: "#fff",
+    fontSize: 15,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.5,
+  },
+  proButton: {
+    backgroundColor: Colors.surface,
+    borderRadius: 4,
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 3,
+    borderColor: Colors.accent,
+    shadowColor: Colors.accent,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 0.4,
+    shadowRadius: 0,
+    elevation: 2,
+    marginBottom: 12,
+  },
+  proButtonText: {
+    color: Colors.accent,
     fontSize: 15,
     fontFamily: "Inter_700Bold",
     letterSpacing: 0.5,

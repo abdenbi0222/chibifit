@@ -17,9 +17,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { setBaseUrl, analyzeOutfit, AnalyzeOutfitRequestMimeType } from "@workspace/api-client-react";
 
 import { AdPromptModal } from "@/components/AdPromptModal";
+import { ProUpgradeModal } from "@/components/ProUpgradeModal";
 import Colors from "@/constants/colors";
 import { useDailyLimit } from "@/hooks/useDailyLimit";
 import { useRewardedAd } from "@/hooks/useRewardedAd";
+import { useSubscription } from "@/lib/revenuecat";
 
 const rawDomain = process.env.EXPO_PUBLIC_DOMAIN;
 const domain = rawDomain?.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -39,11 +41,13 @@ export default function HomeScreen() {
   const [imageBase64, setImageBase64] = useState<string | null>(null);
   const [imageMimeType, setImageMimeType] = useState<AnalyzeOutfitRequestMimeType>(AnalyzeOutfitRequestMimeType["image/jpeg"]);
   const [adModalVisible, setAdModalVisible] = useState(false);
+  const [proModalVisible, setProModalVisible] = useState(false);
 
   const pendingActionRef = useRef<PendingAction>(null);
 
   const { hasUsedFree, checkAndConsumeIfFree, recordAdUsage, isLoaded: limitLoaded } = useDailyLimit();
   const { isReady: adIsReady, isUnsupported: adUnsupported, showAd } = useRewardedAd();
+  const { isSubscribed } = useSubscription();
 
   useFocusEffect(
     useCallback(() => {
@@ -128,21 +132,24 @@ export default function HomeScreen() {
   const runGatedAction = useCallback(async (action: PendingAction) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
-    if (!limitLoaded) return;
-
-    // Always re-reads storage + resets on new day — safe across midnight
-    const wasFree = await checkAndConsumeIfFree();
-    if (wasFree) {
-      // Free use consumed — proceed directly
+    if (isSubscribed) {
       if (action === "camera") await doTakePhoto();
       else await doPickFromGallery();
       return;
     }
 
-    // Free use already consumed — show ad gate
+    if (!limitLoaded) return;
+
+    const wasFree = await checkAndConsumeIfFree();
+    if (wasFree) {
+      if (action === "camera") await doTakePhoto();
+      else await doPickFromGallery();
+      return;
+    }
+
     pendingActionRef.current = action;
     setAdModalVisible(true);
-  }, [limitLoaded, checkAndConsumeIfFree, doTakePhoto, doPickFromGallery]);
+  }, [isSubscribed, limitLoaded, checkAndConsumeIfFree, doTakePhoto, doPickFromGallery]);
 
   const handleWatchAd = useCallback(async () => {
     setAdModalVisible(false);
@@ -184,6 +191,19 @@ export default function HomeScreen() {
     pendingActionRef.current = null;
     setAdModalVisible(false);
   }, []);
+
+  const handleGoPro = useCallback(() => {
+    setAdModalVisible(false);
+    setProModalVisible(true);
+  }, []);
+
+  const handleProSuccess = useCallback(async () => {
+    setProModalVisible(false);
+    const action = pendingActionRef.current;
+    pendingActionRef.current = null;
+    if (action === "camera") await doTakePhoto();
+    else if (action === "gallery") await doPickFromGallery();
+  }, [doTakePhoto, doPickFromGallery]);
 
   const pickFromGallery = () => runGatedAction("gallery");
   const takePhoto = () => runGatedAction("camera");
@@ -259,7 +279,14 @@ export default function HomeScreen() {
         <AdPromptModal
           visible={adModalVisible}
           onWatchAd={handleWatchAd}
+          onGoPro={handleGoPro}
           onDecline={handleDeclineAd}
+        />
+
+        <ProUpgradeModal
+          visible={proModalVisible}
+          onClose={() => setProModalVisible(false)}
+          onSuccess={handleProSuccess}
         />
 
         <View style={styles.header}>
@@ -269,11 +296,15 @@ export default function HomeScreen() {
             <Text style={styles.tagline}>your AI style advisor</Text>
             <Text style={styles.taglineEmoji}>🌸</Text>
           </View>
-          {limitLoaded && hasUsedFree && (
+          {isSubscribed ? (
+            <View style={[styles.usedBadge, { backgroundColor: Colors.accent }]}>
+              <Text style={[styles.usedBadgeText, { color: "#fff" }]}>✨ Pro</Text>
+            </View>
+          ) : limitLoaded && hasUsedFree ? (
             <View style={styles.usedBadge}>
               <Text style={styles.usedBadgeText}>1 free use today ✓</Text>
             </View>
-          )}
+          ) : null}
         </View>
 
         <View style={styles.iconContainer}>
@@ -289,7 +320,11 @@ export default function HomeScreen() {
 
         <View style={styles.actionsContainer}>
           <Text style={styles.promptText}>
-            {hasUsedFree ? "watch an ad to analyze again 🎬" : "snap or upload your fit! 🎀"}
+            {isSubscribed
+              ? "unlimited analyses unlocked! 🌸"
+              : hasUsedFree
+                ? "watch an ad to analyze again 🎬"
+                : "snap or upload your fit! 🎀"}
           </Text>
 
           <Pressable
@@ -315,6 +350,19 @@ export default function HomeScreen() {
             <Ionicons name="images-outline" size={20} color={Colors.accent} />
             <Text style={styles.secondaryButtonText}>Upload from Gallery</Text>
           </Pressable>
+
+          {!isSubscribed && (
+            <Pressable
+              testID="go-pro-button"
+              style={({ pressed }) => [
+                styles.proButton,
+                pressed && styles.buttonPressed,
+              ]}
+              onPress={() => setProModalVisible(true)}
+            >
+              <Text style={styles.proButtonText}>Go Pro ✨</Text>
+            </Pressable>
+          )}
         </View>
       </View>
     );
@@ -524,6 +572,21 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     color: Colors.accent,
     fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.5,
+  },
+  proButton: {
+    backgroundColor: "transparent",
+    borderRadius: 4,
+    paddingVertical: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: Colors.accentLight,
+  },
+  proButtonText: {
+    color: Colors.accent,
+    fontSize: 14,
     fontFamily: "Inter_600SemiBold",
     letterSpacing: 0.5,
   },

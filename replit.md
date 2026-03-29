@@ -85,13 +85,27 @@ Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` 
 
 ### `artifacts/mobile` (`@workspace/mobile`)
 
-Expo mobile app — AI Fashion Stylist.
+Expo mobile app — ChibiFit AI Fashion Stylist.
 
-- Entry: `app/_layout.tsx` — root layout with providers (QueryClient, SafeAreaProvider, etc.)
+- Entry: `app/_layout.tsx` — root layout with providers (QueryClient, SubscriptionProvider, SafeAreaProvider, etc.)
 - Screens: `app/index.tsx` (home + preview), `app/results.tsx` (analysis results)
-- Colors: `constants/colors.ts` — dark theme with gold accent
+- Colors: `constants/colors.ts` — pink/pastel theme
 - Uses `@workspace/api-client-react` for typed API calls
 - Navigation: Stack with no header (headerShown: false)
+
+**Monetization:**
+- `hooks/useDailyLimit.ts` — 1 free analysis/day via AsyncStorage
+- `hooks/useRewardedAd.ts` + `utils/initMobileAds.ts` — AdMob Rewarded Ads (no-op in Expo Go)
+- `lib/revenuecat.tsx` — RevenueCat `SubscriptionProvider` + `useSubscription` hook; entitlement `"pro"`
+- `components/AdPromptModal.tsx` — ad gate with "Watch Ad" / "Go Pro ✨" / "No, Thanks" options
+- `components/ProUpgradeModal.tsx` — RevenueCat paywall for `chibifit_pro` one-time purchase
+- Pro users bypass the daily limit entirely; "✨ Pro" badge shows in header
+
+**RevenueCat project:** `proja19d2ee4`
+- Product: `chibifit_pro` (non-consumable, $4.99)
+- Entitlement: `pro`
+- Offering: default offering with `$rc_lifetime` package
+- API keys in env vars: `EXPO_PUBLIC_REVENUECAT_TEST_API_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY`
 
 ### `lib/db` (`@workspace/db`)
 

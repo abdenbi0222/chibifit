@@ -19,6 +19,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Colors from "@/constants/colors";
+import { initializeRevenueCat, SubscriptionProvider } from "@/lib/revenuecat";
 import { initMobileAds } from "@/utils/initMobileAds";
 
 SplashScreen.preventAutoHideAsync();
@@ -57,6 +58,11 @@ export default function RootLayout() {
 
   useEffect(() => {
     initMobileAds().catch(() => {});
+    try {
+      initializeRevenueCat();
+    } catch (e) {
+      console.warn("RevenueCat init failed:", e);
+    }
   }, []);
 
   useEffect(() => {
@@ -71,11 +77,13 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <GestureHandlerRootView>
-            <KeyboardProvider>
-              <RootLayoutNav />
-            </KeyboardProvider>
-          </GestureHandlerRootView>
+          <SubscriptionProvider>
+            <GestureHandlerRootView>
+              <KeyboardProvider>
+                <RootLayoutNav />
+              </KeyboardProvider>
+            </GestureHandlerRootView>
+          </SubscriptionProvider>
         </QueryClientProvider>
       </ErrorBoundary>
     </SafeAreaProvider>
